@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#050D16">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>WASL</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+:root{--t:#19E3C0;--bg:#050D16;--cd:#0f2435;--ln:#1f3b4d;--tx:#eafffb;--mu:#9fc3c9;--er:#ff8da1}
+body{background:var(--bg);color:var(--tx);font-family:Tajawal,system-ui,sans-serif;min-height:100vh;padding-bottom:90px}
+main{max-width:520px;margin:auto;padding:calc(16px + env(safe-area-inset-top)) 16px 16px}
+.screen{display:flex;flex-direction:column;gap:14px;animation:in .4s ease-out}
+.logo{direction:ltr;text-align:center;font-size:46px;font-weight:800;letter-spacing:5px;color:var(--t);text-shadow:0 0 26px rgba(25,227,192,.7);margin:18px 0}
+.card{background:var(--cd);border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.glow{border:1px solid var(--t);box-shadow:0 0 26px rgba(25,227,192,.3)}
+button,input,select,.btn{font:700 16px Tajawal,system-ui,sans-serif;min-height:48px;border-radius:14px}
+button,.btn{border:1px solid var(--t);background:#0b1a28;color:var(--t);padding:0 14px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+button:active{transform:scale(.96)}
+button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.pri{background:var(--t);color:var(--bg);animation:glow 2.2s ease-in-out infinite}
+.on{background:var(--t);color:var(--bg)}
+.danger{border-color:#ff5c7a;color:var(--er)}
+input[type=text],select{width:100%;background:var(--bg);color:var(--tx);border:1px solid var(--ln);padding:0 12px}
+.row{display:flex;gap:10px;align-items:center}.row>.grow{flex:1;min-width:0}
+.mu{color:var(--mu);font-size:14px}
+.ell{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.code{direction:ltr;display:inline-block;font-weight:800;letter-spacing:2px}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;gap:6px;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:#08131f;border-top:1px solid var(--ln);z-index:5}
+nav button{flex:1;border-color:transparent;background:none;color:var(--mu);font-size:14px}
+nav button[aria-current]{color:var(--t);background:var(--cd)}
+#stage{position:relative;background:#000;border-radius:18px;overflow:hidden;aspect-ratio:16/9;direction:ltr}
+#video{width:100%;height:100%;object-fit:contain;display:block}
+#empty,#tap{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:16px;color:var(--mu)}
+#tap{background:rgba(5,13,22,.75);z-index:2}
+#fly{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:3}
+#fly span{position:absolute;bottom:50px;font-size:36px;animation:fly 2.6s ease-out forwards}
+#ctrl{position:absolute;left:0;right:0;bottom:0;padding:4px 10px 8px;background:rgba(5,13,22,.82);z-index:4;transition:opacity .3s}
+#ctrl button{min-height:44px;min-width:44px;padding:0 8px;border-color:transparent;background:none;color:var(--tx)}
+#seek{width:100%;accent-color:var(--t);height:24px}
+#time{font-size:13px;flex:1;text-align:center}
+#cineTop{display:none}
+#stage:not(.cine){aspect-ratio:auto}
+#stage:not(.cine) #video{aspect-ratio:16/9;height:auto}
+#stage:not(.cine) #ctrl{position:static}
+#stage:not(.cine) #empty{bottom:auto;aspect-ratio:16/9}
+#empty{pointer-events:none}
+#cineChat .msgs{height:auto;min-height:0}
+#stage.cine{position:fixed;inset:0;z-index:20;border-radius:0;aspect-ratio:auto;width:100%;height:100%}
+#stage.cine.rot{width:100vh;height:100vw;width:100dvh;height:100dvw;inset:auto;top:0;left:100vw;left:100dvw;transform-origin:0 0;transform:rotate(90deg)}
+#stage.cine #cineTop{display:flex;position:absolute;top:0;left:0;right:0;gap:8px;padding:8px max(12px,env(safe-area-inset-right));z-index:4;background:rgba(5,13,22,.7);transition:opacity .3s}
+#stage.cine.idle #ctrl,#stage.cine.idle #cineTop{opacity:0;pointer-events:none}
+#cineChat{position:absolute;top:64px;bottom:110px;right:8px;width:min(300px,70%);background:rgba(5,13,22,.92);border:1px solid var(--ln);border-radius:16px;padding:8px;z-index:5;display:flex;flex-direction:column;gap:8px;direction:rtl}
+.emos{display:flex;gap:6px;justify-content:space-between;direction:ltr}
+.emos button{flex:1;font-size:24px;padding:0;border-color:var(--ln)}
+#cineEmos{position:absolute;bottom:108px;left:50%;transform:translateX(-50%);width:min(360px,94%);z-index:5}
+.msgs{display:flex;flex-direction:column;gap:8px;overflow-y:auto;height:220px;flex:1}
+.msg{align-self:flex-start;background:#173247;border-radius:14px;padding:8px 12px;max-width:85%;overflow-wrap:anywhere;animation:in .3s}
+.msg.me{align-self:flex-end;background:var(--t);color:var(--bg)}
+.msg b{display:block;font-size:12px;opacity:.75}
+.av{width:40px;height:40px;border-radius:50%;background:#1d4257;display:flex;align-items:center;justify-content:center;font-weight:800;flex-shrink:0}
+.av.talk{animation:glow .8s infinite;background:var(--t);color:var(--bg)}
+#mic{width:120px;height:120px;border-radius:50%;font-size:44px;align-self:center;margin:12px 0}
+.bar{height:8px;background:#27455a;border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;background:var(--t);transition:width .25s}
+#modal{position:fixed;inset:0;background:rgba(5,13,22,.92);z-index:40;display:flex;align-items:center;justify-content:center;padding:24px}
+#modal .card{width:min(360px,100%);text-align:center}
+#pct{font-size:42px;direction:ltr}
+#toast{position:fixed;top:12px;left:50%;transform:translateX(-50%);width:min(420px,92%);z-index:50;background:var(--cd);border:1px solid var(--t);border-radius:14px;padding:12px 16px;text-align:center}
+@keyframes in{from{opacity:0;transform:translateY(16px)}}
+@keyframes glow{0%,100%{box-shadow:0 0 6px rgba(25,227,192,.3)}50%{box-shadow:0 0 28px rgba(25,227,192,.8)}}
+@keyframes fly{0%{opacity:0;transform:scale(.4)}15%{opacity:1}100%{opacity:0;transform:translateY(-220px) scale(1.3)}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-iteration-count:1!important}#fly span{animation:in 1s!important}}
+</style>
+</head>
+<body>
+<main>
+<section class="screen" id="s-home">
+  <h1 class="logo">WASL</h1>
+  <label class="card"><span data-i="yourName"></span><input type="text" id="name" maxlength="20" autocomplete="nickname"></label>
+  <div class="card glow" id="current" hidden><span class="mu" data-i="currentRoom"></span><h2 class="code" id="curCode"></h2><button id="backRoom" data-i="backRoom"></button></div>
+  <button class="pri" id="create" data-i="create"></button>
+  <form class="card" id="joinForm"><label for="joinCode" data-i="joinTitle"></label><input type="text" id="joinCode" dir="ltr" placeholder="MRF-XXXXX" maxlength="9" autocapitalize="characters" autocomplete="off"><button data-i="join"></button></form>
+</section>
+
+<section class="screen" id="s-room" hidden>
+  <div id="noRoom" class="card"><p data-i="noRoom"></p><button data-go="home" data-i="home"></button></div>
+  <div id="roomBody" class="screen">
+    <div class="row"><h2 class="grow"><span data-i="room"></span> <span class="code" id="roomCode"></span></h2><button id="share" data-i="share"></button></div>
+    <div id="stage">
+      <video id="video" playsinline webkit-playsinline preload="metadata"></video>
+      <div id="empty" data-i="noMedia"></div>
+      <button id="tap" hidden data-i="tap"></button>
+      <div id="fly" aria-hidden="true"></div>
+      <div id="cineTop"><button id="exit">✕</button><span class="grow ell" id="cineName" style="flex:1;align-self:center;text-align:center"></span><button id="cChatBtn">💬</button><button id="cMic">🎙️</button></div>
+      <div id="cineChat" hidden><div class="msgs"></div><form class="row chatForm"><input type="text" class="grow" maxlength="300"><button>➤</button></form></div>
+      <div id="cineEmos" class="emos" hidden></div>
+      <div id="ctrl"><input type="range" id="seek" min="0" max="1000" value="0" aria-label="seek">
+        <div class="row"><button id="back10">−10</button><button id="play">▶</button><button id="fwd10">+10</button><span id="time">0:00 / 0:00</span><button id="cEmoBtn" hidden>😊</button><button id="full">⛶</button></div></div>
+    </div>
+    <div class="card">
+      <div class="row"><span class="grow ell" id="mediaName"></span><span class="mu" id="badge"></span></div>
+      <label class="btn"><span data-i="pick"></span><input type="file" id="file" accept="video/*,audio/*,.mkv" hidden></label>
+      <form class="row" id="urlForm"><input type="text" class="grow" id="url" dir="ltr" placeholder="https://…/video.mp4"><button data-i="useUrl"></button></form>
+    </div>
+    <div class="emos" id="emos"></div>
+    <div class="card"><div class="msgs"></div><form class="row chatForm"><input type="text" class="grow" maxlength="300"><button data-i="send"></button></form></div>
+    <div class="card"><h3 data-i="voice"></h3><button id="mic">🎙️</button><p class="mu" id="micState" style="text-align:center"></p><button id="voiceOff" class="danger" data-i="voiceOff" hidden></button><div id="people" class="screen"></div></div>
+    <button class="danger" id="leave" data-i="leave"></button>
+  </div>
+</section>
+
+<section class="screen" id="s-library" hidden>
+  <h2 data-i="library"></h2>
+  <div class="row" id="tabs"><button class="grow on" data-tab="all" data-i="all"></button><button class="grow" data-tab="video" data-i="videos"></button><button class="grow" data-tab="audio" data-i="audios"></button></div>
+  <div id="lib" class="screen"></div>
+</section>
+
+<section class="screen" id="s-settings" hidden>
+  <h2 data-i="settings"></h2>
+  <label class="card"><span data-i="language"></span><select id="lang"><option value="ar">العربية</option><option value="en">English</option></select></label>
+  <label class="card row" style="flex-direction:row"><span class="grow" data-i="notif"></span><input type="checkbox" id="notif" style="width:28px;height:28px;accent-color:var(--t)"></label>
+  <label class="card"><span data-i="quality"></span><select id="quality"><option value="auto" data-i="auto"></option><option value="original" data-i="original"></option><option value="low">480p</option></select></label>
+  <label class="card row" style="flex-direction:row"><span class="grow" data-i="saver"></span><input type="checkbox" id="saver" style="width:28px;height:28px;accent-color:var(--t)"></label>
+  <button class="pri" id="install" data-i="install" hidden></button>
+  <p class="card mu" id="iosHint" data-i="iosHint" hidden></p>
+  <button class="danger" id="logout" data-i="logout"></button>
+</section>
+</main>
+
+<nav><button data-go="home" data-i="home"></button><button data-go="room" data-i="room"></button><button data-go="library" data-i="library"></button><button data-go="settings" data-i="settings"></button></nav>
+<div id="modal" hidden><div class="card"><h3 id="mTitle"></h3><b id="pct"></b><div class="bar"><i id="mBar"></i></div><button id="cancel" data-i="cancel"></button></div></div>
+<div id="toast" role="status" hidden></div>
+
+<script src="/app.js"></script>
+</body>
+</html>
